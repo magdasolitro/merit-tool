@@ -1,5 +1,4 @@
-# Local smoke-test of the x-reg image (same tag as terraform/setup.sh → VM).
-# Set XREG_PROJECT_ROOT if your clone is not at /home/msolitro/x-reg.
+# Local smoke-test of the production Docker image.
 services:
   app:
     build:

@@ -7,7 +7,7 @@ Interactive web application for guided regulatory assessment (React + Vite). Sta
 - **Node.js 24** (matches the Docker builder image)
 - **npm** (comes with Node)
 
-For Docker or GCP deployment, you also need Docker. See [`terraform/README.md`](terraform/README.md) for GCP deploy prerequisites.
+For the Docker workflow below, you also need **Docker** and **Docker Compose**.
 
 ---
 
@@ -53,6 +53,15 @@ To stop the container:
 docker compose down
 ```
 
+The image is a multi-stage build: Node builds static assets into `dist/`, then nginx serves them with SPA fallback for client-side routing.
+
+To build and run the image without Compose:
+
+```bash
+docker build -t xreg:latest .
+docker run --rm -p 3000:3000 xreg:latest
+```
+
 ---
 
 ## Other npm scripts
@@ -66,22 +75,14 @@ docker compose down
 
 ---
 
-## Deploy to GCP
+## Deploy to production
 
-For VM deployment behind Caddy (HTTPS), configure `.env` and `terraform/terraform.tfvars`, then run:
+The app is a static SPA. After `npm run build`, deploy the contents of `dist/` to any static host, or run the Docker image on your infrastructure.
 
-```bash
-bash terraform/setup.sh
-```
+### Static hosting
 
-Required `.env` variables:
+1. Run `npm ci --legacy-peer-deps && npm run build`.
+2. Upload `dist/` to your host (S3 + CloudFront, Netlify, GitHub Pages, etc.).
+3. Configure the host to serve `index.html` for unknown paths (SPA fallback), as nginx does in the Dockerfile.
 
-| Variable | Description |
-|---|---|
-| `SSH_USER` | SSH username on the VM |
-| `SSH_KEY` | Path to your SSH private key (the `.pub` key is used by Terraform) |
-| `XREG_PROJECT_ROOT` | Path to this repository (must contain the `Dockerfile`) |
-
-Optional: `APP_IMAGE`, `APP_INTERNAL_PORT`, `APP_DEPLOY_DIR`, `TARBALL`.
-
-Full details: [`terraform/README.md`](terraform/README.md).
+A `vercel.json` is included for deployments on [Vercel](https://vercel.com/) with client-side routing rewrites.
